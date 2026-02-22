@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "titulo": "Pack Permiso B Completo",
+        "descripcion": "Matrícula + clases teóricas ilimitadas + 10 prácticas + gestión de expediente. ¡Tu carnet al mejor precio!",
+        "precio": "699€",
+        "precioAnterior": "850€",
+        "destacada": true,
+        "activa": true
+    },
+    {
+        "id": 2,
+        "titulo": "Permiso A2 — Oferta Joven",
+        "descripcion": "Matrícula + teórica + 6 prácticas de maniobras + 3 prácticas en tráfico. Especial para menores de 25 años.",
+        "precio": "549€",
+        "precioAnterior": "650€",
+        "destacada": false,
+        "activa": true
+    },
+    {
+        "id": 3,
+        "titulo": "Trae un amigo",
+        "descripcion": "Si traes a un amigo que se matricule, los dos conseguís un 10% de descuento en vuestras prácticas.",
+        "precio": "-10%",
+        "precioAnterior": "",
+        "destacada": false,
+        "activa": true
+    }
+]

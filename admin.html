@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración — Autoescuela Lemans</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a1628;
+            --accent: #2563eb;
+            --accent-light: #3b82f6;
+            --gold: #f59e0b;
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 0.75rem;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* ---- Login Screen ---- */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a1628, #111d35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease;
+        }
+
+        .login-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card .logo span {
+            color: var(--accent-light);
+        }
+
+        .login-card p {
+            color: var(--gray-400);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 0.85rem 1.25rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.06);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: 0.2em;
+            transition: border 0.2s;
+        }
+
+        .login-card input:focus {
+            border-color: var(--accent);
+        }
+
+        .login-card input::placeholder {
+            color: var(--gray-500);
+            letter-spacing: 0;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .login-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+            display: none;
+        }
+
+        /* ---- Admin Layout ---- */
+        .admin {
+            display: none;
+        }
+
+        .admin.visible {
+            display: block;
+        }
+
+        .admin-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .admin-header h1 span {
+            color: var(--accent-light);
+        }
+
+        .admin-header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .admin-nav button {
+            padding: 0.5rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--gray-300);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-nav button.active,
+        .admin-nav button:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-logout {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--gray-400);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* ---- Content Area ---- */
+        .admin-content {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        /* ---- Cards ---- */
+        .admin-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: box-shadow 0.2s;
+        }
+
+        .admin-card:hover {
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .admin-card p {
+            font-size: 0.88rem;
+            color: var(--gray-500);
+            line-height: 1.5;
+        }
+
+        .admin-card-actions {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--gray-200);
+            border-radius: 0.5rem;
+            background: white;
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-icon.danger:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .admin-card-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.6rem;
+            background: var(--gray-100);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .meta-tag.gold {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .meta-tag.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .meta-tag.green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .meta-tag.red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ---- Toolbar ---- */
+        .admin-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .admin-toolbar h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .admin-toolbar-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+        }
+
+        /* ---- Modal ---- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.25s;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.5rem 1.75rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: var(--gray-100);
+            color: var(--gray-500);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+
+        .modal-body {
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .modal-body label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .modal-body input,
+        .modal-body textarea,
+        .modal-body select {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid var(--gray-200);
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--gray-800);
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .modal-body input:focus,
+        .modal-body textarea:focus,
+        .modal-body select:focus {
+            border-color: var(--accent);
+        }
+
+        .modal-body textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 0.88rem;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 1.75rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .btn-cancel,
+        .btn-save {
+            padding: 0.65rem 1.5rem;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-600);
+        }
+
+        .btn-cancel:hover {
+            background: var(--gray-100);
+        }
+
+        .btn-save {
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* ---- Toast ---- */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: white;
+            background: var(--success);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 300;
+        }
+
+        .toast.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* ---- Empty State ---- */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray-400);
+        }
+
+        .empty-state .emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            color: var(--gray-500);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ---- Saving indicator ---- */
+        .btn-save.saving {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 640px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: flex-start;
+            }
+
+            .admin-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                margin: 1rem;
+                max-width: calc(100% - 2rem);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ======== LOGIN ======== -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div class="logo">🏎️ <span>Lemans</span> Admin</div>
+            <p>Introduce la contraseña para acceder al panel</p>
+            <input type="password" id="loginPassword" placeholder="Contraseña" autofocus>
+            <button id="loginBtn">Acceder</button>
+            <p class="login-error" id="loginError">Contraseña incorrecta</p>
+        </div>
+    </div>
+
+    <!-- ======== ADMIN PANEL ======== -->
+    <div class="admin" id="adminPanel">
+        <header class="admin-header">
+            <h1>🏎️ <span>Lemans</span> — Panel de Administración</h1>
+            <div class="admin-header-actions">
+                <nav class="admin-nav">
+                    <button class="active" data-section="examenes">📝 Exámenes</button>
+                    <button data-section="ofertas">🏷️ Ofertas</button>
+                </nav>
+                <button class="btn-logout" id="logoutBtn">Cerrar sesión</button>
+            </div>
+        </header>
+
+        <div class="admin-content">
+
+            <!-- === EXAMENES SECTION === -->
+            <div class="admin-section active" id="section-examenes">
+                <div class="admin-toolbar">
+                    <h2>Fechas de Exámenes</h2>
+                    <div class="admin-toolbar-actions">
+                        <button class="btn-add" id="addExamen">+ Añadir fecha</button>
+                    </div>
+                </div>
+                <div id="examenesList"></div>
+            </div>
+
+            <!-- === OFERTAS SECTION === -->
+            <div class="admin-section" id="section-ofertas">
+                <div class="admin-toolbar">
+                    <h2>Ofertas</h2>
+                    <div class="admin-toolbar-actions">
+                        <button class="btn-add" id="addOferta">+ Añadir oferta</button>
+                    </div>
+                </div>
+                <div id="ofertasList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== MODAL - EXAMEN ======== -->
+    <div class="modal-overlay" id="modalExamen">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalExamenTitle">Añadir fecha de examen</h3>
+                <button class="modal-close" data-close="modalExamen">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div>
+                        <label for="exMes">Mes *</label>
+                        <select id="exMes">
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio" selected>Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="exAnio">Año *</label>
+                        <input type="number" id="exAnio" value="2025" min="2024" max="2030">
+                    </div>
+                </div>
+                <div>
+                    <label for="exFechas">Días de examen *</label>
+                    <input type="text" id="exFechas" placeholder="Ej: 14, 17 y 18">
+                </div>
+                <div>
+                    <label for="exDescripcion">Descripción (opcional)</label>
+                    <input type="text" id="exDescripcion" placeholder="Ej: 1ª convocatoria, Teóricos y prácticos...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" data-close="modalExamen">Cancelar</button>
+                <button class="btn-save" id="saveExamen">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== MODAL - OFERTA ======== -->
+    <div class="modal-overlay" id="modalOferta">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalOfertaTitle">Añadir oferta</h3>
+                <button class="modal-close" data-close="modalOferta">✕</button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <label for="ofTitulo">Título *</label>
+                    <input type="text" id="ofTitulo" placeholder="Ej: Pack Permiso B Completo">
+                </div>
+                <div>
+                    <label for="ofDescripcion">Descripción *</label>
+                    <textarea id="ofDescripcion" placeholder="Describe la oferta en detalle..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label for="ofPrecio">Precio actual *</label>
+                        <input type="text" id="ofPrecio" placeholder="Ej: 699€">
+                    </div>
+                    <div>
+                        <label for="ofPrecioAnterior">Precio anterior (opcional)</label>
+                        <input type="text" id="ofPrecioAnterior" placeholder="Ej: 850€">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="ofDestacada">
+                        <label for="ofDestacada">⭐ Oferta destacada</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="ofActiva" checked>
+                        <label for="ofActiva">✅ Activa (visible en la web)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" data-close="modalOferta">Cancelar</button>
+                <button class="btn-save" id="saveOferta">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== TOAST ======== -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =============================================
+        // Autoescuela Lemans — Admin Panel (PostgreSQL)
+        // =============================================
+
+        // --- State ---
+        let authToken = null;
+        let examenes = [];
+        let ofertas = [];
+        let editingId = null;
+
+        // --- Elements ---
+        const loginOverlay = document.getElementById('loginOverlay');
+        const adminPanel = document.getElementById('adminPanel');
+        const loginPassword = document.getElementById('loginPassword');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // =============================================
+        //  API HELPER
+        // =============================================
+        async function api(method, endpoint, body = null) {
+            const opts = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (authToken) {
+                opts.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+            if (body) {
+                opts.body = JSON.stringify(body);
+            }
+            const res = await fetch(endpoint, opts);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Error de servidor');
+            return data;
+        }
+
+        // =============================================
+        //  LOGIN — via API
+        // =============================================
+        async function tryLogin() {
+            try {
+                const data = await api('POST', '/api/login', {
+                    password: loginPassword.value
+                });
+                authToken = data.token;
+                sessionStorage.setItem('lemans_token', authToken);
+                loginOverlay.classList.add('hidden');
+                adminPanel.classList.add('visible');
+                loginError.style.display = 'none';
+                loadExamenes();
+                loadOfertas();
+            } catch (err) {
+                loginError.style.display = 'block';
+                loginPassword.value = '';
+                loginPassword.focus();
+            }
+        }
+
+        loginBtn.addEventListener('click', tryLogin);
+        loginPassword.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+
+        logoutBtn.addEventListener('click', () => {
+            authToken = null;
+            sessionStorage.removeItem('lemans_token');
+            loginOverlay.classList.remove('hidden');
+            adminPanel.classList.remove('visible');
+            loginPassword.value = '';
+            loginPassword.focus();
+        });
+
+        // Auto-login if token exists in session
+        const savedToken = sessionStorage.getItem('lemans_token');
+        if (savedToken) {
+            authToken = savedToken;
+            loginOverlay.classList.add('hidden');
+            adminPanel.classList.add('visible');
+        }
+
+        // =============================================
+        //  NAVIGATION
+        // =============================================
+        document.querySelectorAll('.admin-nav button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.admin-nav button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+                document.getElementById(`section-${btn.dataset.section}`).classList.add('active');
+            });
+        });
+
+        // =============================================
+        //  MODAL HELPERS
+        // =============================================
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); editingId = null; }
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(overlay.id); });
+        });
+
+        // =============================================
+        //  TOAST
+        // =============================================
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast visible ${isError ? 'error' : ''}`;
+            setTimeout(() => toast.classList.remove('visible'), 3000);
+        }
+
+        // ===========================================================
+        //  EXÁMENES CRUD — via API
+        // ===========================================================
+
+        async function loadExamenes() {
+            try {
+                examenes = await api('GET', '/api/examenes');
+                renderExamenes();
+            } catch (err) {
+                showToast('Error al cargar exámenes', true);
+            }
+        }
+
+        function renderExamenes() {
+            const container = document.getElementById('examenesList');
+            if (examenes.length === 0) {
+                container.innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">📝</div>
+            <h3>No hay fechas de examen</h3>
+            <p>Haz clic en "Añadir fecha" para crear la primera.</p>
+          </div>`;
+                return;
+            }
+
+            container.innerHTML = examenes.map(ex => `
+        <div class="admin-card">
+          <div class="admin-card-actions">
+            <button class="btn-icon" onclick="editExamen(${ex.id})" title="Editar">✏️</button>
+            <button class="btn-icon danger" onclick="deleteExamen(${ex.id})" title="Eliminar">🗑️</button>
+          </div>
+          <h3>Exámenes de ${ex.mes} ${ex.anio}</h3>
+          <p>Días: ${ex.fechas}</p>
+          <div class="admin-card-meta">
+            <span class="meta-tag blue">📅 ${ex.mes} ${ex.anio}</span>
+            ${ex.descripcion ? `<span class="meta-tag">${ex.descripcion}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+        }
+
+        document.getElementById('addExamen').addEventListener('click', () => {
+            editingId = null;
+            document.getElementById('modalExamenTitle').textContent = 'Añadir fecha de examen';
+            document.getElementById('exMes').value = 'Junio';
+            document.getElementById('exAnio').value = new Date().getFullYear();
+            document.getElementById('exFechas').value = '';
+            document.getElementById('exDescripcion').value = '';
+            openModal('modalExamen');
+        });
+
+        window.editExamen = function (id) {
+            const ex = examenes.find(e => e.id === id);
+            if (!ex) return;
+            editingId = id;
+            document.getElementById('modalExamenTitle').textContent = 'Editar fecha de examen';
+            document.getElementById('exMes').value = ex.mes;
+            document.getElementById('exAnio').value = ex.anio;
+            document.getElementById('exFechas').value = ex.fechas;
+            document.getElementById('exDescripcion').value = ex.descripcion || '';
+            openModal('modalExamen');
+        };
+
+        window.deleteExamen = async function (id) {
+            if (!confirm('¿Seguro que quieres eliminar esta fecha de examen?')) return;
+            try {
+                await api('DELETE', `/api/examenes/${id}`);
+                showToast('✅ Fecha eliminada');
+                loadExamenes();
+            } catch (err) {
+                showToast('Error al eliminar: ' + err.message, true);
+            }
+        };
+
+        document.getElementById('saveExamen').addEventListener('click', async () => {
+            const mes = document.getElementById('exMes').value;
+            const anio = parseInt(document.getElementById('exAnio').value);
+            const fechas = document.getElementById('exFechas').value.trim();
+            const descripcion = document.getElementById('exDescripcion').value.trim();
+
+            if (!fechas) { alert('Por favor, introduce los días de examen.'); return; }
+
+            const saveBtn = document.getElementById('saveExamen');
+            saveBtn.classList.add('saving');
+            saveBtn.textContent = 'Guardando...';
+
+            try {
+                if (editingId !== null) {
+                    await api('PUT', `/api/examenes/${editingId}`, { mes, anio, fechas, descripcion });
+                    showToast('✅ Fecha actualizada');
+                } else {
+                    await api('POST', '/api/examenes', { mes, anio, fechas, descripcion });
+                    showToast('✅ Fecha añadida');
+                }
+                closeModal('modalExamen');
+                loadExamenes();
+            } catch (err) {
+                showToast('Error: ' + err.message, true);
+            } finally {
+                saveBtn.classList.remove('saving');
+                saveBtn.textContent = 'Guardar';
+            }
+        });
+
+
+        // ===========================================================
+        //  OFERTAS CRUD — via API
+        // ===========================================================
+
+        async function loadOfertas() {
+            try {
+                ofertas = await api('GET', '/api/ofertas?all=true');
+                renderOfertas();
+            } catch (err) {
+                showToast('Error al cargar ofertas', true);
+            }
+        }
+
+        function renderOfertas() {
+            const container = document.getElementById('ofertasList');
+            if (ofertas.length === 0) {
+                container.innerHTML = `
+          <div class="empty-state">
+            <div class="emoji">🏷️</div>
+            <h3>No hay ofertas</h3>
+            <p>Haz clic en "Añadir oferta" para crear la primera.</p>
+          </div>`;
+                return;
+            }
+
+            container.innerHTML = ofertas.map(of => `
+        <div class="admin-card">
+          <div class="admin-card-actions">
+            <button class="btn-icon" onclick="editOferta(${of.id})" title="Editar">✏️</button>
+            <button class="btn-icon danger" onclick="deleteOferta(${of.id})" title="Eliminar">🗑️</button>
+          </div>
+          <h3>${of.titulo}</h3>
+          <p>${of.descripcion}</p>
+          <div class="admin-card-meta">
+            <span class="meta-tag blue">💰 ${of.precio}</span>
+            ${of.precioAnterior ? `<span class="meta-tag red">Antes: ${of.precioAnterior}</span>` : ''}
+            ${of.destacada ? '<span class="meta-tag gold">⭐ Destacada</span>' : ''}
+            <span class="meta-tag ${of.activa ? 'green' : 'red'}">${of.activa ? '✅ Activa' : '❌ Inactiva'}</span>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        document.getElementById('addOferta').addEventListener('click', () => {
+            editingId = null;
+            document.getElementById('modalOfertaTitle').textContent = 'Añadir oferta';
+            document.getElementById('ofTitulo').value = '';
+            document.getElementById('ofDescripcion').value = '';
+            document.getElementById('ofPrecio').value = '';
+            document.getElementById('ofPrecioAnterior').value = '';
+            document.getElementById('ofDestacada').checked = false;
+            document.getElementById('ofActiva').checked = true;
+            openModal('modalOferta');
+        });
+
+        window.editOferta = function (id) {
+            const of = ofertas.find(o => o.id === id);
+            if (!of) return;
+            editingId = id;
+            document.getElementById('modalOfertaTitle').textContent = 'Editar oferta';
+            document.getElementById('ofTitulo').value = of.titulo;
+            document.getElementById('ofDescripcion').value = of.descripcion;
+            document.getElementById('ofPrecio').value = of.precio;
+            document.getElementById('ofPrecioAnterior').value = of.precioAnterior || '';
+            document.getElementById('ofDestacada').checked = of.destacada;
+            document.getElementById('ofActiva').checked = of.activa;
+            openModal('modalOferta');
+        };
+
+        window.deleteOferta = async function (id) {
+            if (!confirm('¿Seguro que quieres eliminar esta oferta?')) return;
+            try {
+                await api('DELETE', `/api/ofertas/${id}`);
+                showToast('✅ Oferta eliminada');
+                loadOfertas();
+            } catch (err) {
+                showToast('Error al eliminar: ' + err.message, true);
+            }
+        };
+
+        document.getElementById('saveOferta').addEventListener('click', async () => {
+            const titulo = document.getElementById('ofTitulo').value.trim();
+            const descripcion = document.getElementById('ofDescripcion').value.trim();
+            const precio = document.getElementById('ofPrecio').value.trim();
+            const precioAnterior = document.getElementById('ofPrecioAnterior').value.trim();
+            const destacada = document.getElementById('ofDestacada').checked;
+            const activa = document.getElementById('ofActiva').checked;
+
+            if (!titulo || !descripcion || !precio) {
+                alert('Por favor, rellena título, descripción y precio.');
+                return;
+            }
+
+            const saveBtn = document.getElementById('saveOferta');
+            saveBtn.classList.add('saving');
+            saveBtn.textContent = 'Guardando...';
+
+            try {
+                const body = { titulo, descripcion, precio, precioAnterior, destacada, activa };
+                if (editingId !== null) {
+                    await api('PUT', `/api/ofertas/${editingId}`, body);
+                    showToast('✅ Oferta actualizada');
+                } else {
+                    await api('POST', '/api/ofertas', body);
+                    showToast('✅ Oferta añadida');
+                }
+                closeModal('modalOferta');
+                loadOfertas();
+            } catch (err) {
+                showToast('Error: ' + err.message, true);
+            } finally {
+                saveBtn.classList.remove('saving');
+                saveBtn.textContent = 'Guardar';
+            }
+        });
+
+        // --- Init: load data if already authenticated ---
+        if (authToken) {
+            loadExamenes();
+            loadOfertas();
+        }
+    </script>
+</body>
+
+</html>

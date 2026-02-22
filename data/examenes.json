@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "mes": "Junio",
+    "anio": 2024,
+    "fechas": "14, 17 y 18",
+    "descripcion": "Exámenes teóricos y prácticos"
+  },
+  {
+    "id": 2,
+    "mes": "Julio",
+    "anio": 2024,
+    "fechas": "1, 2 y 3",
+    "descripcion": "1ª convocatoria"
+  },
+  {
+    "id": 3,
+    "mes": "Julio",
+    "anio": 2024,
+    "fechas": "16, 17 y 18",
+    "descripcion": "2ª convocatoria"
+  },
+  {
+    "id": 4,
+    "mes": "Agosto",
+    "anio": 2024,
+    "fechas": "21, 22 y 23",
+    "descripcion": "Exámenes teóricos y prácticos"
+  }
+]
